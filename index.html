@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی رنگ‌آمیزی متقارن پروانه 🦋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+    background: linear-gradient(160deg, #fff7e6 0%, #e8f6ff 55%, #f3e9ff 100%);
+    min-height: 100vh;
+    color: #2b2b2b;
+    padding: 16px;
+  }
+  header { text-align: center; margin-bottom: 14px; }
+  header h1 {
+    font-size: clamp(22px, 4vw, 34px);
+    font-weight: 900;
+    color: #6a3de8;
+    text-shadow: 0 2px 0 #ffffff;
+  }
+  header p {
+    margin-top: 6px;
+    font-size: clamp(14px, 2.5vw, 19px);
+    font-weight: 700;
+    color: #e63946;
+  }
+  .layout {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 10px 28px rgba(80, 60, 160, 0.16);
+    padding: 14px;
+  }
+  .art-card { flex: 1 1 560px; max-width: 660px; }
+  #art {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    background: #fffdf7;
+    border-radius: 18px;
+  }
+  .region { cursor: pointer; transition: fill 0.22s ease, stroke 0.22s ease; }
+  .region.hint {
+    stroke: #ff9f1c !important;
+    stroke-width: 6px !important;
+    filter: drop-shadow(0 0 9px rgba(255, 159, 28, 0.95));
+  }
+  .panel { flex: 0 1 320px; display: flex; flex-direction: column; gap: 14px; }
+  .box-title {
+    font-size: 17px;
+    font-weight: 900;
+    color: #6a3de8;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .current {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f4efff;
+    border-radius: 16px;
+    padding: 10px 14px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .dot {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #cbb8f5;
+    background: #e63946;
+    flex: none;
+  }
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .swatch {
+    border: none;
+    border-radius: 50%;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto;
+    cursor: pointer;
+    border: 4px solid #ffffff;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    font-size: 20px;
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.selected {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 4px #6a3de8, 0 6px 14px rgba(0,0,0,0.25);
+  }
+  .swatch-name {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+    margin-top: 4px;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    flex: 1 1 130px;
+    border: none;
+    border-radius: 16px;
+    padding: 13px 12px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.07); }
+  .btn:active { transform: translateY(1px); }
+  .btn-undo  { background: #3a86ff; }
+  .btn-clear { background: #e63946; }
+  .btn-sound { background: #2a9d8f; }
+  .counter {
+    background: #fff4d6;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #b45309;
+    text-align: center;
+  }
+  .guide {
+    background: #e9fbf5;
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 2.1;
+    color: #0f766e;
+  }
+  .guide b { color: #0b5a53; }
+  footer {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #8a7fb5;
+  }
+  .teacher {
+    margin-top: 8px;
+    display: inline-block;
+    background: #ffffff;
+    border: 2px dashed #6a3de8;
+    border-radius: 14px;
+    padding: 8px 22px;
+    font-size: 16px;
+    color: #6a3de8;
+    box-shadow: 0 4px 12px rgba(106, 61, 232, 0.18);
+  }
+  .teacher b { color: #e63946; font-size: 18px; }
+  /* پیام تبریک */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(60, 30, 120, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal.hidden { display: none; }
+  .modal-box {
+    background: #ffffff;
+    border-radius: 26px;
+    padding: 30px 26px;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+    animation: pop-in 0.35s ease;
+  }
+  @keyframes pop-in {
+    from { transform: scale(0.7); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  .modal-box .stars { font-size: 46px; letter-spacing: 6px; }
+  .modal-box h2 { font-size: 26px; color: #6a3de8; margin: 10px 0; }
+  .modal-box p  { font-size: 17px; font-weight: 700; color: #444; margin-bottom: 18px; }
+  .modal-box .btn { background: #6a3de8; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎨 رنگ‌آمیزی متقارن پروانه 🦋</h1>
+  <p>رنگ را انتخاب کن و روی نقاشی کلیک کن تا دو طرف خط تقارن یک‌رنگ شوند!</p>
+</header>
+
+<div class="layout">
+
+  <!-- نقاشی -->
+  <div class="card art-card">
+    <svg id="art" viewBox="0 0 600 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نقاشی پروانه برای رنگ‌آمیزی">
+
+      <!-- خط تقارن -->
+      <line x1="300" y1="36" x2="300" y2="452" stroke="#e63946" stroke-width="3" stroke-dasharray="12 9" stroke-linecap="round" opacity="0.8"></line>
+      <text x="300" y="25" text-anchor="middle" font-size="17" font-weight="bold" fill="#e63946">خط تقارن</text>
+
+      <!-- بال‌های بالا (چپ و راست) -->
+      <path class="region" data-pair="uw" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"
+            d="M 292 168 C 246 112, 168 68, 112 88 C 58 108, 48 178, 88 222 C 132 268, 228 272, 278 244 C 296 233, 298 198, 292 168 Z"></path>
+      <path class="region" data-pair="uw" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"
+            d="M 308 168 C 354 112, 432 68, 488 88 C 542 108, 552 178, 512 222 C 468 268, 372 272, 322 244 C 304 233, 302 198, 308 168 Z"></path>
+
+      <!-- بال‌های پایین (چپ و راست) -->
+      <path class="region" data-pair="lw" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"
+            d="M 288 252 C 226 258, 138 268, 106 312 C 76 354, 118 418, 174 422 C 228 426, 272 398, 288 358 C 297 332, 297 284, 288 252 Z"></path>
+      <path class="region" data-pair="lw" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"
+            d="M 312 252 C 374 258, 462 268, 494 312 C 524 354, 482 418, 426 422 C 372 426, 328 398, 312 358 C 303 332, 303 284, 312 252 Z"></path>
+
+      <!-- بدن و سر -->
+      <path class="region" data-pair="body" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"
+            d="M 300 148 C 314 165, 320 210, 316 270 C 313 325, 305 375, 300 396 C 295 375, 287 325, 284 270 C 280 210, 286 165, 300 148 Z"></path>
+      <circle class="region" data-pair="head" cx="300" cy="132" r="16" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+
+      <!-- شاخک‌ها -->
+      <path class="region" data-pair="antenna" data-paint="stroke" fill="none" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"
+            d="M 285 125 C 305 105, 335 85, 355 68"></path>
+      <path class="region" data-pair="antenna" data-paint="stroke" fill="none" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"
+            d="M 315 125 C 295 105, 265 85, 245 68"></path>
+
+      <!-- دایره‌های بال‌های بالا -->
+      <circle class="region" data-pair="uws1" cx="152" cy="148" r="38" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="uws1" cx="448" cy="148" r="38" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="uws2" cx="152" cy="148" r="17" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="uws2" cx="448" cy="148" r="17" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="uws3" cx="228" cy="218" r="22" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="uws3" cx="372" cy="218" r="22" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+
+      <!-- دایره‌های بال‌های پایین -->
+      <circle class="region" data-pair="lws1" cx="168" cy="322" r="32" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="lws1" cx="432" cy="322" r="32" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="lws2" cx="168" cy="322" r="14" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="lws2" cx="432" cy="322" r="14" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="lws3" cx="142" cy="382" r="17" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+      <circle class="region" data-pair="lws3" cx="458" cy="382" r="17" fill="#ffffff" stroke="#2b2b2b" stroke-width="3.5"></circle>
+
+    </svg>
+  </div>
+
+  <!-- کنترل‌ها -->
+  <div class="panel">
+
+    <div class="card">
+      <div class="box-title">🎨 رنگ انتخابی</div>
+      <div class="current">
+        <span class="dot" id="colorDot"></span>
+        <span id="colorName">قرمز</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="box-title">🖍️ جعبه‌ی مداد رنگی</div>
+      <div class="palette" id="palette">
+        <div><button class="swatch selected" data-color="#e63946" data-name="قرمز"      style="background:#e63946" title="قرمز"      aria-label="قرمز"></button><div class="swatch-name">قرمز</div></div>
+        <div><button class="swatch" data-color="#f77f00" data-name="نارنجی"    style="background:#f77f00" title="نارنجی"    aria-label="نارنجی"></button><div class="swatch-name">نارنجی</div></div>
+        <div><button class="swatch" data-color="#ffc300" data-name="زرد"        style="background:#ffc300" title="زرد"        aria-label="زرد"></button><div class="swatch-name">زرد</div></div>
+        <div><button class="swatch" data-color="#2a9d8f" data-name="سبز"        style="background:#2a9d8f" title="سبز"        aria-label="سبز"></button><div class="swatch-name">سبز</div></div>
+        <div><button class="swatch" data-color="#4cc9f0" data-name="آبی آسمانی" style="background:#4cc9f0" title="آبی آسمانی" aria-label="آبی آسمانی"></button><div class="swatch-name">آبی آسمانی</div></div>
+        <div><button class="swatch" data-color="#3a86ff" data-name="آبی"        style="background:#3a86ff" title="آبی"        aria-label="آبی"></button><div class="swatch-name">آبی</div></div>
+        <div><button class="swatch" data-color="#9d4edd" data-name="بنفش"       style="background:#9d4edd" title="بنفش"       aria-label="بنفش"></button><div class="swatch-name">بنفش</div></div>
+        <div><button class="swatch" data-color="#ff70a6" data-name="صورتی"      style="background:#ff70a6" title="صورتی"      aria-label="صورتی"></button><div class="swatch-name">صورتی</div></div>
+        <div><button class="swatch" data-color="#9c6644" data-name="قهوه‌ای"    style="background:#9c6644" title="قهوه‌ای"    aria-label="قهوه‌ای"></button><div class="swatch-name">قهوه‌ای</div></div>
+        <div><button class="swatch" data-color="#22222e" data-name="مشکی"       style="background:#22222e" title="مشکی"       aria-label="مشکی"></button><div class="swatch-name">مشکی</div></div>
+        <div><button class="swatch" data-color="#ffffff" data-name="سفید"       style="background:#ffffff" title="سفید"       aria-label="سفید"></button><div class="swatch-name">سفید</div></div>
+        <div><button class="swatch" data-color="ERASER"  data-name="پاک‌کن 🧽"  style="background:repeating-linear-gradient(45deg,#ffd166 0 8px,#f4a261 8px 16px)" title="پاک‌کن" aria-label="پاک‌کن">🧽</button><div class="swatch-name">پاک‌کن</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="box-title">🎮 کنترل بازی</div>
+      <div class="actions">
+        <button class="btn btn-undo"  id="undoBtn">↩️ بازگشت</button>
+        <button class="btn btn-clear" id="clearBtn">🗑️ پاک کردن همه</button>
+        <button class="btn btn-sound" id="soundBtn">🔊 صدا</button>
+      </div>
+    </div>
+
+    <div class="counter">✅ قسمت‌های رنگ‌شده: <span id="counter">0</span> از <span id="total">11</span></div>
+
+    <div class="guide">
+      <b>راهنمای بازی:</b><br>
+      ۱️⃣ یک رنگ را انتخاب کن.<br>
+      ۲️⃣ روی یک قسمت از پروانه کلیک کن.<br>
+      ۳️⃣ همان رنگ به‌طور خودکار در <b>سمت دیگر خط تقارن</b> هم پر می‌شود! 🦋<br>
+      💡 وقتی موس را روی هر قسمت می‌بری، قسمت قرینه‌اش با رنگ نارنجی برق می‌زند.
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  خط‌چین قرمز = خط تقارن &nbsp;•&nbsp; هر دو طرف نقاشی باید مثل هم رنگ شوند ✨
+  <div class="teacher">👩‍🏫 آموزگار: <b>محمدحسین آقاعلی</b></div>
+</footer>
+
+<!-- پیام تبریک -->
+<div class="modal hidden" id="winModal">
+  <div class="modal-box">
+    <div class="stars">🌟🎉🌟</div>
+    <h2>آفرین! نقاشی‌ات کامل شد!</h2>
+    <p>پروانه‌ی قشنگت آماده است و دو طرفش کاملاً متقارن و یک‌رنگ هستند. 👏</p>
+    <button class="btn" id="againBtn">🎨 رنگ‌آمیزی دوباره</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var ERASER = 'ERASER';
+  var currentColor = '#e63946';
+  var currentName = 'قرمز';
+  var soundOn = true;
+  var celebrated = false;
+  var historyStack = [];
+  var audioCtx = null;
+
+  var svg = document.getElementById('art');
+  var paintables = Array.prototype.slice.call(svg.querySelectorAll('[data-pair]'));
+  var byPair = {};
+  paintables.forEach(function (el) {
+    var attr = (el.dataset.paint === 'stroke') ? 'stroke' : 'fill';
+    el.dataset.attr = attr;
+    el.dataset.def = el.getAttribute(attr) || '';
+    if (!byPair[el.dataset.pair]) byPair[el.dataset.pair] = [];
+    byPair[el.dataset.pair].push(el);
+  });
+  var pairIds = Object.keys(byPair);
+
+  var counterEl = document.getElementById('counter');
+  var totalEl = document.getElementById('total');
+  var colorDot = document.getElementById('colorDot');
+  var colorNameEl = document.getElementById('colorName');
+  var winModal = document.getElementById('winModal');
+  totalEl.textContent = String(pairIds.length);
+
+  /* ---------- صدای کوتاه ---------- */
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { try { audioCtx = new AC(); } catch (e) { audioCtx = null; } }
+    }
+    return audioCtx;
+  }
+  function pop(freq, delay) {
+    if (!soundOn) return;
+    try {
+      var ctx = ensureAudio();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume();
+      var t = ctx.currentTime + (delay || 0);
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.23);
+    } catch (e) { /* بی‌صدا ادامه بده */ }
+  }
+  function fillSound() {
+    var idx = Math.abs(hashCode(currentColor)) % 8;
+    pop(520 + idx * 55, 0);
+  }
+
+  function hashCode(s) {
+    var h = 0, i;
+    for (i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+    return h;
+  }
+
+  /* ---------- رنگ‌آمیزی ---------- */
+  function fillPair(pairId) {
+    var els = byPair[pairId];
+    if (!els) return;
+    var changes = [];
+    els.forEach(function (el) {
+      var attr = el.dataset.attr;
+      var old = el.getAttribute(attr);
+      var val = (currentColor === ERASER) ? el.dataset.def : currentColor;
+      changes.push({ el: el, attr: attr, old: old });
+      el.setAttribute(attr, val);
+    });
+    historyStack.push(changes);
+    fillSound();
+    updateProgress();
+  }
+
+  function undo() {
+    var changes = historyStack.pop();
+    if (!changes) return;
+    changes.forEach(function (c) { c.el.setAttribute(c.attr, c.old); });
+    pop(360, 0);
+    updateProgress();
+  }
+
+  function clearAll(askFirst) {
+    if (askFirst && !window.confirm('همه‌ی رنگ‌ها پاک شوند؟')) return;
+    paintables.forEach(function (el) {
+      el.setAttribute(el.dataset.attr, el.dataset.def);
+    });
+    historyStack = [];
+    celebrated = false;
+    winModal.classList.add('hidden');
+    pop(300, 0);
+    updateProgress();
+  }
+
+  /* ---------- راهنمای قرینه با موس ---------- */
+  function hint(pairId, on) {
+    var els = byPair[pairId] || [];
+    els.forEach(function (el) { el.classList.toggle('hint', on); });
+  }
+
+  paintables.forEach(function (el) {
+    var pairId = el.dataset.pair;
+    el.addEventListener('click', function () { fillPair(pairId); });
+    el.addEventListener('mouseenter', function () { hint(pairId, true); });
+    el.addEventListener('mouseleave', function () { hint(pairId, false); });
+  });
+
+  /* ---------- جعبه مداد رنگی ---------- */
+  Array.prototype.slice.call(document.querySelectorAll('.swatch')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      Array.prototype.slice.call(document.querySelectorAll('.swatch')).forEach(function (b) {
+        b.classList.remove('selected');
+      });
+      btn.classList.add('selected');
+      currentColor = btn.dataset.color;
+      currentName = btn.dataset.name;
+      colorNameEl.textContent = currentName;
+      if (currentColor === ERASER) {
+        colorDot.style.background = 'repeating-linear-gradient(45deg,#ffd166 0 6px,#f4a261 6px 12px)';
+      } else {
+        colorDot.style.background = currentColor;
+      }
+      pop(700, 0);
+    });
+  });
+
+  /* ---------- دکمه‌ها ---------- */
+  document.getElementById('undoBtn').addEventListener('click', undo);
+  document.getElementById('clearBtn').addEventListener('click', function () { clearAll(true); });
+  document.getElementById('againBtn').addEventListener('click', function () { clearAll(false); });
+
+  var soundBtn = document.getElementById('soundBtn');
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊 صدا' : '🔇 بی‌صدا';
+    if (soundOn) pop(660, 0);
+  });
+
+  /* ---------- پیشرفت و تبریک ---------- */
+  function updateProgress() {
+    var done = 0;
+    pairIds.forEach(function (id) {
+      var colored = byPair[id].every(function (el) {
+        return el.getAttribute(el.dataset.attr) !== el.dataset.def;
+      });
+      if (colored) done++;
+    });
+    counterEl.textContent = String(done);
+    if (done === pairIds.length) {
+      if (!celebrated) {
+        celebrated = true;
+        winModal.classList.remove('hidden');
+        pop(660, 0); pop(830, 0.14); pop(990, 0.28);
+      }
+    } else {
+      celebrated = false;
+      winModal.classList.add('hidden');
+    }
+  }
+
+  updateProgress();
+})();
+</script>
+
+</body>
+</html>
